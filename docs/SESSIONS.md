@@ -13,3 +13,5 @@
 - **3. Verificación y Certificación:**
   - `pytest -v`: **13/13 PASS** (`2.95s`).
   - Ejecución en vivo `main.py --limit 5` sobre `data/input.csv` (`731` filas reales cargadas; columna `empresa`, ubicación `municipio`): `éxito: 3`, `sin_email: 1`, `directorio: 1`. `data/output.xlsx` verificado con `18` columnas (`14` originales + `4` enriquecidas) y `5` filas.
+- **4. Repositorio GitHub (`cjmplus-ai/lead_finder_standalone`):**
+  - Creado repositorio remoto `https://github.com/cjmplus-ai/lead_finder_standalone` vía GitHub REST API usando la credencial autorizada de `cjmplus-ai` en Git Credential Manager, y sincronizada la rama `main` (`3112c81` + actualización de logs).
