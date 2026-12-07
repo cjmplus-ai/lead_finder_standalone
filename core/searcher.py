@@ -133,6 +133,8 @@ class SearchOutcome:
     kind: str  # "corporate" | "directory" | "sin_web"
     source: str
     error: str = ""
+    corporate_candidates: tuple[str, ...] = ()
+    directory_candidates: tuple[str, ...] = ()
 
 
 def _host_matches(hostname: str, patterns: tuple[str, ...]) -> bool:
@@ -214,12 +216,16 @@ def is_relevant_result(
 
 
 def _search_ddgs(query: str, max_results: int = 15) -> list[dict[str, str]]:
-    backends = ("startpage,yahoo,mojeek,duckduckgo", "auto")
-    for backend in backends:
+    attempts = (
+        ("wt-wt", "startpage,yahoo,mojeek,duckduckgo"),
+        ("es-es", "yahoo,startpage,mojeek,duckduckgo"),
+        ("us-en", "google,bing,yahoo,startpage,mojeek"),
+    )
+    for region, backend in attempts:
         try:
             results = DDGS(timeout=15).text(
                 query,
-                region="wt-wt",
+                region=region,
                 max_results=max_results,
                 backend=backend,
             )
@@ -235,9 +241,11 @@ def _search_ddgs(query: str, max_results: int = 15) -> list[dict[str, str]]:
             if cleaned:
                 return cleaned
         except (DDGSException, TimeoutException) as exc:
-            logger.debug("ddgs backend=%s failed for %r: %s", backend, query, exc)
+            logger.debug(
+                "ddgs region=%s backend=%s failed for %r: %s", region, backend, query, exc
+            )
         except Exception as exc:
-            logger.warning("Unexpected ddgs error (%s): %s", backend, exc)
+            logger.warning("Unexpected ddgs error (%s/%s): %s", region, backend, exc)
     return []
 
 
@@ -295,20 +303,44 @@ def find_company_website(
     if not candidates:
         return SearchOutcome(url="", kind="sin_web", source=source)
 
-    first_directory = ""
+    corporate_list: list[str] = []
+    seen_hosts: set[str] = set()
+    directory_list: list[str] = []
+    seen_dirs: set[str] = set()
+
     for item in candidates:
         url = item.get("href", "")
         kind = classify_url(url)
+        if kind in {"invalid", "ignored"}:
+            continue
         if not is_relevant_result(
             company_name, url, item.get("title", ""), item.get("body", "")
         ):
             continue
         if kind == "corporate":
-            return SearchOutcome(url=url, kind="corporate", source=source)
-        if kind == "directory" and not first_directory:
-            first_directory = url
+            host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+            if host and host not in seen_hosts:
+                seen_hosts.add(host)
+                corporate_list.append(url)
+        elif kind == "directory" and url not in seen_dirs:
+            seen_dirs.add(url)
+            directory_list.append(url)
 
-    if first_directory:
-        return SearchOutcome(url=first_directory, kind="directory", source=source)
+    if corporate_list:
+        return SearchOutcome(
+            url=corporate_list[0],
+            kind="corporate",
+            source=source,
+            corporate_candidates=tuple(corporate_list[:5]),
+            directory_candidates=tuple(directory_list[:3]),
+        )
+
+    if directory_list:
+        return SearchOutcome(
+            url=directory_list[0],
+            kind="directory",
+            source=source,
+            directory_candidates=tuple(directory_list[:3]),
+        )
 
     return SearchOutcome(url="", kind="sin_web", source=source)

@@ -25,3 +25,4 @@
 - `ddgs` con `max_results=3` fallaba en `auto` (`brave` 429 / `duckduckgo` 202); calibrado a `max_results=15` con prioridad `startpage,yahoo,mojeek,duckduckgo`.
 - `openpyxl` interpreta strings iniciados por `=` como fórmulas; neutralizado en `sanitize_excel_value`.
 - `requests` protegido contra SSRF en redirects hacia IPs privadas o loopback.
+- Validación estricta de `reachable=True` al scrapear candidatos corporativos (hasta 3 intentos; si ninguno responde por SSL expirado/404/timeout, cae a `directorio` si existe o `sin_web`).

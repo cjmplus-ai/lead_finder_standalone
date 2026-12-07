@@ -1,5 +1,16 @@
 # Sesiones — lead_finder_standalone
 
+## 2026-12-07 | a9e8954f-6289-4f62-8d83-895df5b456df | Opción B: Validación de Accesibilidad HTTP (`reachable=True`) y Fallback Multi-Candidato en `searcher.py` / `main.py`
+
+- **1. Fix de URLs rotas / SSL vencido (`core/searcher.py` 346L, `main.py` 280L):**
+  - `SearchOutcome` ahora retorna hasta 5 candidatos corporativos (`corporate_candidates`) y 3 directorios (`directory_candidates`), y `_search_ddgs` rota `wt-wt`, `es-es` y `us-en` sin usar el motor roto `wikipedia`.
+  - `process_row` evalúa hasta 3 candidatos corporativos exigiendo `scrape.reachable=True`: si la URL #1 falla por SSL expirado (`abastecete.com`), 404 o timeout, pasa al candidato #2; si ninguno responde, cae a `directorio` o `sin_web` (nunca marca `sin_email` sobre una web caída).
+- **2. Certificación (`pytest` + Live 5):**
+  - `pytest -v`: **13/13 PASS** (`2.46s`).
+  - `main.py --limit 5`: `éxito: 4`, `directorio: 1`, `sin_email: 0` (`abastecete.com` con SSL expirado fue descartado automáticamente y reemplazado por `https://abastecete.cl/` -> `ventas@abastecete.cl`, `mx=True`).
+
+---
+
 ## 2026-12-07 | a9e8954f-6289-4f62-8d83-895df5b456df | Creación de Pipeline Standalone Aislado y Validación en Vivo (5 Empresas)
 
 - **1. Aislamiento y Entorno (`.venv`, `requirements.txt`):** Creado proyecto independiente en `D:\IA-Workspace\lead_finder_standalone\` con entorno virtual `.venv` aislado (`pandas==3.1.2`, `openpyxl==3.1.5`, `requests==2.34.2`, `ddgs==9.16.1`, `dnspython==2.9.2`, `google-genai==3.7.0`, `beautifulsoup4==4.15.0`, `pytest==9.2.0`). Cero dependencias de otros repositorios ni almacenamiento cloud.

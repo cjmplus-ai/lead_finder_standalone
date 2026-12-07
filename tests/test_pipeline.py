@@ -203,11 +203,57 @@ def test_process_row_all_final_states() -> None:
         ),
         patch(
             "main.scrape_emails",
-            return_value=MagicMock(emails=[]),
+            return_value=MagicMock(emails=[], reachable=True),
         ),
     ):
         r = cli_main.process_row("Sin Email SAS", "Colombia", delay_seconds=0)
         assert r["estado_final"] == "sin_email"
+
+    with (
+        patch(
+            "main.find_company_website",
+            return_value=SearchOutcome(
+                url="https://broken-ssl.co",
+                kind="corporate",
+                source="ddgs",
+                corporate_candidates=("https://broken-ssl.co", "https://valid-backup.co"),
+            ),
+        ),
+        patch(
+            "main.scrape_emails",
+            side_effect=[
+                MagicMock(emails=[], reachable=False, error="SSLError"),
+                MagicMock(emails=["ventas@valid-backup.co"], reachable=True),
+            ],
+        ),
+        patch(
+            "main.validate_email_mx",
+            return_value=MxOutcome(valid=True, records=["mx.valid-backup.co"], reason="ok"),
+        ),
+    ):
+        r = cli_main.process_row("Empresa Con Fallback SAS", "Colombia", delay_seconds=0)
+        assert r["estado_final"] == "éxito"
+        assert r["web_encontrada"] == "https://valid-backup.co"
+        assert r["email_encontrado"] == "ventas@valid-backup.co"
+
+    with (
+        patch(
+            "main.find_company_website",
+            return_value=SearchOutcome(
+                url="https://all-dead.co",
+                kind="corporate",
+                source="ddgs",
+                corporate_candidates=("https://all-dead.co",),
+            ),
+        ),
+        patch(
+            "main.scrape_emails",
+            return_value=MagicMock(emails=[], reachable=False, error="SSLError"),
+        ),
+    ):
+        r = cli_main.process_row("Web Caida SAS", "Colombia", delay_seconds=0)
+        assert r["estado_final"] == "sin_web"
+        assert r["web_encontrada"] == ""
 
     with (
         patch(

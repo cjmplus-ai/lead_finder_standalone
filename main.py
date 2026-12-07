@@ -75,24 +75,50 @@ def process_row(
             "estado_final": "directorio",
         }
 
-    scrape = scrape_emails(search.url, timeout=http_timeout)
-    if not scrape.emails:
+    candidates = (
+        list(search.corporate_candidates)
+        if search.corporate_candidates
+        else [search.url]
+    )
+    first_reachable_without_email = ""
+    for candidate_url in candidates[:3]:
+        scrape = scrape_emails(candidate_url, timeout=http_timeout)
+        if not scrape.reachable:
+            continue
+        if scrape.emails:
+            first_email = scrape.emails[0]
+            mx = validate_email_mx(first_email, cache=mx_cache)
+            estado = "éxito" if mx.valid else "mx_fallido"
+            return {
+                "web_encontrada": candidate_url,
+                "email_encontrado": first_email,
+                "mx_valido": mx.valid,
+                "estado_final": estado,
+            }
+        if not first_reachable_without_email:
+            first_reachable_without_email = candidate_url
+
+    if first_reachable_without_email:
         return {
-            "web_encontrada": search.url,
+            "web_encontrada": first_reachable_without_email,
             "email_encontrado": "",
             "mx_valido": "",
             "estado_final": "sin_email",
         }
 
-    first_email = scrape.emails[0]
-    mx = validate_email_mx(first_email, cache=mx_cache)
-    estado = "éxito" if mx.valid else "mx_fallido"
+    if search.directory_candidates:
+        return {
+            "web_encontrada": search.directory_candidates[0],
+            "email_encontrado": "",
+            "mx_valido": "",
+            "estado_final": "directorio",
+        }
 
     return {
-        "web_encontrada": search.url,
-        "email_encontrado": first_email,
-        "mx_valido": mx.valid,
-        "estado_final": estado,
+        "web_encontrada": "",
+        "email_encontrado": "",
+        "mx_valido": "",
+        "estado_final": "sin_web",
     }
 
 
