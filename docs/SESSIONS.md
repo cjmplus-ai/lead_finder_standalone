@@ -1,0 +1,15 @@
+# Sesiones — lead_finder_standalone
+
+## 2026-12-07 | a9e8954f-6289-4f62-8d83-895df5b456df | Creación de Pipeline Standalone Aislado y Validación en Vivo (5 Empresas)
+
+- **1. Aislamiento y Entorno (`.venv`, `requirements.txt`):** Creado proyecto independiente en `D:\IA-Workspace\lead_finder_standalone\` con entorno virtual `.venv` aislado (`pandas==3.1.2`, `openpyxl==3.1.5`, `requests==2.34.2`, `ddgs==9.16.1`, `dnspython==2.9.2`, `google-genai==3.7.0`, `beautifulsoup4==4.15.0`, `pytest==9.2.0`). Cero dependencias de otros repositorios ni almacenamiento cloud.
+- **2. Arquitectura Modular Gate 4 (`main.py` + `core/`):**
+  - `core/loader.py` (164L): Lector genérico `.csv`/`.xlsx`/`.xls` con detección automática de columna de empresa y ubicación (o prompt TTY / `--column`).
+  - `core/searcher.py` (314L): Búsqueda web `ddgs` multi-motor (`max_results=15`), filtro de redes/directorios, validación de afinidad de marca y fallback opcional con `google-genai` (`gemini-4-hydrogen` si existe `GEMINI_API_KEY`).
+  - `core/scraper.py` (307L): Fetching seguro anti-SSRF (validación IP/redirecciones y límite 2 MB) en inicio y subpáginas de contacto (`/contacto`, `/nosotros`, etc.) con extracción de `mailto:` + regex filtrado.
+  - `core/mx_validator.py` (82L): Validación DNS `MX` con `dnspython` (`timeout=1.5s`, `lifetime=5.0s` y fallback `1.1.1.1`/`8.8.8.8` ante nameservers locales inalcanzables).
+  - `core/exporter.py` (63L): Exportación atómica a Excel (`.xlsx`) con neutralización anti-inyección de fórmulas (`=`, `+`, `-`, `@`).
+  - `main.py` (254L): CLI con `--input`, `--output`, `--column`, `--limit`, `--offset`, `--delay`, `--timeout`, `--save-every`.
+- **3. Verificación y Certificación:**
+  - `pytest -v`: **13/13 PASS** (`2.95s`).
+  - Ejecución en vivo `main.py --limit 5` sobre `data/input.csv` (`731` filas reales cargadas; columna `empresa`, ubicación `municipio`): `éxito: 3`, `sin_email: 1`, `directorio: 1`. `data/output.xlsx` verificado con `18` columnas (`14` originales + `4` enriquecidas) y `5` filas.
