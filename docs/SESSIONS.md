@@ -1,5 +1,17 @@
 # Sesiones — lead_finder_standalone
 
+## 2026-12-08 | a9e8954f-6289-4f62-8d83-895df5b456df | Lote 2 en Vivo (100 Leads, `--offset 5`) y Auditoría de Ruido
+
+- **1. Ejecución Lote 2 (`main.py --offset 5 --limit 100 --output data/output_lote2_100.xlsx`):**
+  - Duración: `16m12s` (`exit 0`). Archivo verificado: `100` filas, `18` columnas.
+  - Resultados: `éxito: 62`, `sin_email: 14`, `sin_web: 9`, `mx_fallido: 9`, `directorio: 6`.
+  - Avance acumulado del listado: `105/731` procesados (`5` en `data/output.xlsx` + `100` en `data/output_lote2_100.xlsx`), restan `626` desde `--offset 105`.
+- **2. Hallazgos de Calidad Detectados para Próxima Mejora:**
+  - Directorios adicionales encontrados en vivo aún no listados en `DIRECTORY_DOMAINS`: `informacolombia.com`, `findinindustry.com`, `findglocal.com`, `todosnegocios.com`, `laestamperia.com.co`.
+  - Placeholder en HTML: `nombre.apellido@mail.com` (capturado en `[81/100] Calzado Prodigy`).
+
+---
+
 ## 2026-12-07 | a9e8954f-6289-4f62-8d83-895df5b456df | Opción B: Validación de Accesibilidad HTTP (`reachable=True`) y Fallback Multi-Candidato en `searcher.py` / `main.py`
 
 - **1. Fix de URLs rotas / SSL vencido (`core/searcher.py` 346L, `main.py` 280L):**
