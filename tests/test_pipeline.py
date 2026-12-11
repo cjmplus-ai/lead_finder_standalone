@@ -68,9 +68,17 @@ def test_url_classification_directory_vs_social_vs_corporate() -> None:
     assert classify_url("https://www.yelp.com/biz/demo") == "directory"
     assert classify_url("https://www.tripadvisor.co/Restaurant") == "directory"
     assert classify_url("https://www.elempaque.com/es/empresa") == "directory"
+    assert classify_url("https://www.informacolombia.com/directorio-empresas/x") == "directory"
+    assert classify_url("https://www.findinindustry.com/colombia/x") == "directory"
+    assert classify_url("https://www.findglocal.com/CO/Bogota/x") == "directory"
+    assert classify_url("https://co.todosnegocios.com/empresa") == "directory"
+    assert classify_url("https://www.laestamperia.com.co/estampado/x") == "directory"
+    assert classify_url("https://edirectorio.net/empresa/x") == "directory"
+    assert classify_url("https://colfirma.com/empresa/x") == "directory"
     assert classify_url("https://www.facebook.com/acobarras") == "ignored"
     assert classify_url("https://www.instagram.com/acobarras") == "ignored"
     assert classify_url("https://maps.google.com/?q=test") == "ignored"
+    assert classify_url("https://yandex.com/maps/org/ejemplo/123/") == "ignored"
     assert classify_url("https://www.acobarras.com.co/") == "corporate"
     assert classify_url("ftp://example.com") == "invalid"
 
@@ -123,6 +131,7 @@ def test_email_extraction_filters_assets_and_prefers_corporate() -> None:
     html_doc = """
     <html><body>
       <img src="logo@2x.png" />
+      <p>Ejemplo: ejemplo@misitio.com, nombre@empresa.com, nombre.apellido@mail.com</p>
       <p>Soporte externo: alguien@gmail.com</p>
       <a href="mailto:Ventas@Acme.com.co?subject=Hola">Email</a>
       <p>Error sentry@sentry.io</p>

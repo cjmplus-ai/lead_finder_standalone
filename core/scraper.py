@@ -66,6 +66,32 @@ IGNORED_EMAIL_DOMAINS: set[str] = {
     "schema.org",
     "w3.org",
     "noreply.github.com",
+    "misitio.com",
+    "empresa.com",
+    "tusitio.com",
+    "tudominio.com",
+    "suempresa.com",
+    "sudominio.com",
+    "ejemplo.com",
+    "ejemplo.es",
+    "correo.com",
+    "email.co",
+    "yandex.com",
+    "yandex.ru",
+}
+
+IGNORED_PLACEHOLDER_LOCALS: set[str] = {
+    "nombre",
+    "nombre.apellido",
+    "ejemplo",
+    "tucorreo",
+    "tuemail",
+    "usuario",
+    "user",
+    "test",
+    "example",
+    "demo",
+    "email",
 }
 
 CONTACT_PATHS: tuple[str, ...] = (
@@ -192,6 +218,8 @@ def _is_valid_candidate_email(email: str) -> bool:
         return False
     local, _, domain = clean.partition("@")
     if not local or not domain or "." not in domain:
+        return False
+    if local in IGNORED_PLACEHOLDER_LOCALS:
         return False
     if domain in IGNORED_EMAIL_DOMAINS:
         return False

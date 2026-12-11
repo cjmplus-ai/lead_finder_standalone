@@ -56,6 +56,13 @@ DIRECTORY_DOMAINS: tuple[str, ...] = (
     "manufactura-latam.com",
     "quiminet.com",
     "paginas-amarillas.",
+    "informacolombia.com",
+    "findinindustry.com",
+    "findglocal.com",
+    "todosnegocios.com",
+    "laestamperia.com.co",
+    "edirectorio.net",
+    "colfirma.com",
 )
 
 STOPWORD_TOKENS: set[str] = {
@@ -122,6 +129,7 @@ IGNORED_DOMAINS: tuple[str, ...] = (
     "vimeo.com",
     "reddit.com",
     "quora.com",
+    "yandex.",
 )
 
 
