@@ -1,5 +1,17 @@
 # Sesiones — lead_finder_standalone
 
+## 2026-12-11 | a9e8954f-6289-4f62-8d83-895df5b456df | Lote 3 en Vivo (100 Leads, `--offset 105`) y Seguimiento de Ruido
+
+- **1. Ejecución Lote 3 (`main.py --offset 105 --limit 100 --output data/output_lote3_100.xlsx`):**
+  - Duración: `13m16s` (`exit 0`). Archivo verificado: `100` filas, `18` columnas (`Centro Digital PRS` hasta `Emmy Bolsas & Empaques`).
+  - Resultados: `éxito: 60`, `sin_web: 15`, `sin_email: 12`, `directorio: 8`, `mx_fallido: 5` (`65` correos extraídos, `60` MX válidos).
+  - Avance acumulado: `205/731` procesados (`5` + `100` + `100`); restan `526` desde `--offset 205`.
+- **2. Hallazgos adicionales en Lote 3:**
+  - Directorios/mapas capturados como web: `informacolombia.com`, `colfirma.com`, `yandex.com` (`maps`).
+  - Placeholder en HTML: `nombre@empresa.com` (`[2/100] Centro envases la 14`, marcado `mx_fallido`).
+
+---
+
 ## 2026-12-08 | a9e8954f-6289-4f62-8d83-895df5b456df | Lote 2 en Vivo (100 Leads, `--offset 5`) y Auditoría de Ruido
 
 - **1. Ejecución Lote 2 (`main.py --offset 5 --limit 100 --output data/output_lote2_100.xlsx`):**
