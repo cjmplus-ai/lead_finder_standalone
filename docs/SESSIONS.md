@@ -1,5 +1,18 @@
 # Sesiones — lead_finder_standalone
 
+## 2026-12-11 | a9e8954f-6289-4f62-8d83-895df5b456df | Depuración de Filtros (`8bb532e`) y Lote 4 en Vivo (100 Leads, `--offset 205`)
+
+- **1. Depuración Previa (`core/searcher.py` 354L, `core/scraper.py` 335L, `8bb532e`):**
+  - Añadidos a `DIRECTORY_DOMAINS`: `informacolombia.com`, `findinindustry.com`, `findglocal.com`, `todosnegocios.com`, `laestamperia.com.co`, `edirectorio.net`, `colfirma.com`; añadido `yandex.` a `IGNORED_DOMAINS`.
+  - Añadidos `IGNORED_PLACEHOLDER_LOCALS` y dominios plantilla (`misitio.com`, `empresa.com`, `ejemplo.com`, etc.) en `core/scraper.py`. Suite `pytest -v`: **13/13 PASS** (`2.97s`).
+- **2. Ejecución Lote 4 (`main.py --offset 205 --limit 100 --output data/output_lote4_100.xlsx`):**
+  - Duración: `12m24s` (`exit 0`). Archivo verificado: `100` filas, `18` columnas (`EMPACOLOR S.A.S` hasta `FLEXO LABEL S.A.S`).
+  - Resultados: `éxito: 67`, `sin_web: 15`, `sin_email: 13`, `mx_fallido: 3`, `directorio: 2` (`70` correos extraídos, `67` MX válidos). Cero fugas de los dominios/placeholders recién bloqueados.
+  - Avance acumulado: `305/731` procesados (`5` + `100` + `100` + `100`); restan `426` desde `--offset 305`.
+- **3. Nuevos candidatos de directorio detectados en Lote 4:** `aiyellow.com`, `emis.com`, `colombiabz.com`, `empresas.larepublica.co`.
+
+---
+
 ## 2026-12-11 | a9e8954f-6289-4f62-8d83-895df5b456df | Lote 3 en Vivo (100 Leads, `--offset 105`) y Seguimiento de Ruido
 
 - **1. Ejecución Lote 3 (`main.py --offset 105 --limit 100 --output data/output_lote3_100.xlsx`):**
